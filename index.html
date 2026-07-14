@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LTL Farmer Lucky Draw / ຈົກສະຫລາກ LTL</title>
+<style>
+  :root{
+    --bg:#122019;
+    --bg-panel:#1b3226;
+    --bg-panel-2:#20392b;
+    --line: rgba(212,168,41,0.18);
+    --gold:#D4A82C;
+    --gold-bright:#F2C94C;
+    --cream:#F3ECDC;
+    --cream-dim:#B9C7BC;
+    --rust:#B5592E;
+    --leaf:#5C8A6C;
+    --danger:#C4573F;
+    --radius:10px;
+    --font-en-display:'Iowan Old Style','Palatino Linotype','Book Antiqua', Georgia, 'Times New Roman', serif;
+    --font-en-body: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+    --font-lo-display: 'Leelawadee UI', 'Phetsarath OT', 'Saysettha OT', 'Noto Serif Lao', 'Noto Sans Lao', sans-serif;
+    --font-lo-body: 'Leelawadee UI', 'Phetsarath OT', 'Saysettha OT', 'Noto Sans Lao', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--cream);font-family:var(--font-en-body);min-height:100vh;}
+  body{background-image:
+      radial-gradient(circle at 12% 8%, rgba(212,168,41,0.07), transparent 40%),
+      radial-gradient(circle at 90% 85%, rgba(181,89,46,0.08), transparent 45%);
+  }
+  .lo{font-family:var(--font-lo-body);}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 24px 60px;}
+
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px;}
+  header.top .brand{display:flex;align-items:center;gap:14px;}
+  header.top .brandmark{width:46px;height:46px;flex-shrink:0;line-height:0;}
+  header.top h1{font-family:var(--font-en-display);font-weight:600;font-size:26px;margin:0;letter-spacing:0.2px;color:var(--cream);}
+  header.top h1 .lo{display:block;font-size:16px;color:var(--gold-bright);font-weight:400;margin-top:2px;}
+  nav.tabs{display:flex;gap:6px;background:var(--bg-panel);padding:5px;border-radius:999px;border:1px solid var(--line);}
+  nav.tabs button{border:none;background:transparent;color:var(--cream-dim);font-size:14px;padding:9px 18px;border-radius:999px;cursor:pointer;font-family:var(--font-en-body);transition:background .15s, color .15s;}
+  nav.tabs button .lo{font-size:12px;display:block;opacity:0.85;}
+  nav.tabs button.active{background:var(--gold);color:#1b2016;font-weight:600;}
+  nav.tabs button:not(.active):hover{color:var(--cream);}
+
+  .panel{display:none;}
+  .panel.active{display:block;}
+
+  /* ---- Setup ---- */
+  .round-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px;margin-bottom:18px;}
+  .round-card{background:var(--bg-panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px;position:relative;}
+  .round-card .idx{position:absolute;top:14px;right:16px;font-family:var(--font-en-display);color:var(--gold);opacity:0.55;font-size:13px;}
+  .round-card label{display:block;font-size:11.5px;text-transform:uppercase;letter-spacing:0.06em;color:var(--cream-dim);margin:10px 0 4px;}
+  .round-card label:first-of-type{margin-top:0;}
+  .round-card input[type=text],.round-card input[type=number],.round-card textarea{
+    width:100%;background:#0F1E17;border:1px solid var(--line);color:var(--cream);border-radius:6px;padding:8px 10px;font-size:14px;font-family:inherit;
+  }
+  .round-card input:focus,.round-card textarea:focus{outline:none;border-color:var(--gold);}
+  .round-card textarea{min-height:76px;resize:vertical;font-family:ui-monospace, 'Consolas', monospace;font-size:12.5px;line-height:1.5;}
+
+  .prizephoto-row{display:flex;align-items:center;gap:12px;}
+  .prizephoto-thumb{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--gold);flex-shrink:0;}
+  .prizephoto-placeholder{width:64px;height:64px;border:1px dashed var(--line);border-radius:8px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;line-height:1.3;color:var(--cream-dim);flex-shrink:0;}
+  .prizephoto-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-start;}
+  .round-card .namerow{display:flex;gap:8px;}
+  .round-card .namerow > div{flex:1;}
+  .round-card .metarow{display:flex;justify-content:space-between;align-items:center;margin-top:10px;}
+  .round-card .count-badge{font-size:12px;color:var(--leaf);}
+  .round-card .count-badge.warn{color:var(--rust);}
+  .round-card .delbtn{background:none;border:none;color:var(--cream-dim);opacity:0.6;cursor:pointer;font-size:12px;text-decoration:underline;padding:0;}
+  .round-card .delbtn:hover{opacity:1;color:var(--danger);}
+  .round-card .winners-inline{margin-top:10px;font-size:12px;color:var(--gold-bright);background:rgba(212,168,41,0.08);border-radius:6px;padding:6px 8px;}
+
+  .addbtn{background:transparent;border:1.5px dashed var(--line);color:var(--cream-dim);border-radius:var(--radius);padding:14px;width:100%;cursor:pointer;font-size:14px;font-family:inherit;}
+  .addbtn:hover{border-color:var(--gold);color:var(--gold-bright);}
+
+  .settingsbar{display:flex;align-items:center;gap:10px;margin:22px 0 6px;font-size:13px;color:var(--cream-dim);}
+  .switch{position:relative;width:38px;height:21px;flex-shrink:0;}
+  .switch input{opacity:0;width:0;height:0;}
+  .slider-toggle{position:absolute;cursor:pointer;inset:0;background:#0F1E17;border:1px solid var(--line);border-radius:999px;transition:.15s;}
+  .slider-toggle:before{content:"";position:absolute;height:15px;width:15px;left:2px;top:2px;background:var(--cream-dim);border-radius:50%;transition:.15s;}
+  .switch input:checked + .slider-toggle{background:rgba(212,168,41,0.35);border-color:var(--gold);}
+  .settingsbar select{background:#0F1E17;border:1px solid var(--line);color:var(--cream);border-radius:6px;padding:7px 10px;font-size:13px;font-family:inherit;}
+  .settingsbar select:focus{outline:none;border-color:var(--gold);}
+
+  .customsound-box{margin-top:16px;background:var(--bg-panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;}
+  .customsound-titlerow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;}
+  .customsound-title{font-size:13.5px;font-weight:600;color:var(--gold-bright);margin:0 0 4px;}
+  .customsound-hint{font-size:12px;color:var(--cream-dim);margin:0 0 14px;line-height:1.5;}
+  .custom-sound-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:9px 0;border-top:1px solid rgba(212,168,41,0.08);}
+  .custom-sound-row:first-child{border-top:none;}
+  .custom-sound-row .csr-label{font-size:13px;min-width:170px;}
+  .custom-sound-row .csr-filename{font-size:12px;color:var(--cream-dim);flex:1;}
+  .filebtn{background:transparent;border:1px solid var(--gold);color:var(--gold-bright);border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer;display:inline-block;}
+  .filebtn:hover{background:rgba(212,168,41,0.12);}
+  .switch input:checked + .slider-toggle:before{transform:translateX(17px);background:var(--gold-bright);}
+
+  /* ---- Draw ---- */
+  .draw-layout{display:grid;grid-template-columns:230px 1fr;gap:20px;}
+  @media (max-width:760px){.draw-layout{grid-template-columns:1fr;}}
+  .round-list{display:flex;flex-direction:column;gap:8px;}
+  .round-pill{text-align:left;background:var(--bg-panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;font-family:inherit;color:var(--cream);}
+  .round-pill .pill-thumb{width:100%;height:60px;object-fit:cover;border-radius:6px;margin-bottom:6px;display:block;}
+  .round-pill .rn{font-size:13.5px;font-weight:600;display:block;}
+  .round-pill .rt{font-size:11px;color:var(--cream-dim);display:block;margin-top:1px;}
+  .round-pill .rmeta{font-size:11px;margin-top:6px;display:flex;justify-content:space-between;}
+  .round-pill .status{padding:1px 7px;border-radius:999px;font-size:10px;}
+  .status.pending{background:rgba(212,168,41,0.15);color:var(--gold-bright);}
+  .status.done{background:rgba(92,138,108,0.22);color:#8FCB9F;}
+  .round-pill.selected{border-color:var(--gold);background:var(--bg-panel-2);}
+
+  .stage{background:var(--bg-panel);border:1px solid var(--line);border-radius:14px;padding:28px;min-height:420px;display:flex;flex-direction:column;align-items:center;text-align:center;}
+  .stage .stage-photo{width:200px;height:200px;object-fit:cover;border-radius:14px;border:2px solid var(--gold);margin-bottom:16px;box-shadow:0 6px 18px rgba(0,0,0,0.35);}
+  .stage .prizename{font-family:var(--font-en-display);font-size:30px;color:var(--cream);margin:0;}
+  .stage .prizename-lo{font-family:var(--font-lo-display);font-size:19px;color:var(--gold-bright);margin:4px 0 2px;}
+  .stage .poolinfo{font-size:12.5px;color:var(--cream-dim);margin-bottom:22px;}
+  .stage .empty-msg{color:var(--cream-dim);font-size:14px;margin-top:60px;max-width:340px;}
+
+  .reels{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px 0 26px;perspective:600px;}
+  .flap{background:#0F1E17;border:1px solid var(--gold);border-radius:8px;min-width:118px;padding:14px 10px;}
+  .flap .flabel{font-size:10px;letter-spacing:0.08em;color:var(--cream-dim);text-transform:uppercase;margin-bottom:6px;}
+  .flap .fval{font-family:ui-monospace,'Consolas',monospace;font-size:19px;font-weight:600;color:var(--cream);transition:transform .06s;}
+  .flap.spinning .fval{color:var(--gold-bright);}
+  .flap.stopped{border-color:var(--gold-bright);box-shadow:0 0 0 2px rgba(242,201,76,0.25);}
+  .flap.stopped .fval{color:var(--gold-bright);}
+  .flap.locked-hidden{border-color:var(--cream-dim);}
+  .flap.locked-hidden .fval{color:var(--cream-dim);letter-spacing:4px;animation:lockedPulse 1s ease-in-out infinite;}
+  .flap.revealed{animation:revealPop .45s ease-out;}
+  @keyframes lockedPulse{
+    0%,100%{opacity:0.55;}
+    50%{opacity:1;}
+  }
+  @keyframes revealPop{
+    0%{transform:scale(0.85);}
+    55%{transform:scale(1.08);}
+    100%{transform:scale(1);}
+  }
+
+  .drawbtn{background:var(--gold);color:#1c1608;border:none;font-family:var(--font-en-display);font-size:19px;font-weight:600;padding:14px 46px;border-radius:999px;cursor:pointer;letter-spacing:0.3px;}
+  .drawbtn:hover{background:var(--gold-bright);}
+  .drawbtn:disabled{background:#3a3a30;color:#8a8a7a;cursor:not-allowed;}
+  .drawbtn .lo{display:block;font-size:12.5px;font-weight:400;margin-top:2px;}
+  .redraw-row{margin-top:16px;display:flex;gap:12px;}
+  .ghostbtn{background:transparent;border:1px solid var(--line);color:var(--cream-dim);padding:9px 18px;border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit;}
+  .ghostbtn:hover{border-color:var(--rust);color:var(--rust);}
+
+  /* ---- Results ---- */
+  table.resultstbl{width:100%;border-collapse:collapse;font-size:13.5px;}
+  table.resultstbl th{text-align:left;color:var(--gold-bright);font-weight:600;border-bottom:1px solid var(--line);padding:10px 8px;font-size:12px;text-transform:uppercase;letter-spacing:0.05em;}
+  table.resultstbl td{padding:10px 8px;border-bottom:1px solid rgba(212,168,41,0.08);vertical-align:top;}
+  table.resultstbl .winnerchip{display:inline-block;background:rgba(212,168,41,0.1);color:var(--cream);border-radius:6px;padding:2px 8px;margin:2px 4px 2px 0;font-family:ui-monospace,monospace;font-size:12px;}
+  table.resultstbl .resulttbl-thumb{width:40px;height:40px;object-fit:cover;border-radius:6px;border:1px solid var(--gold);float:left;margin:0 10px 4px 0;}
+  .resultsbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .btnrow button{margin-left:8px;}
+  .primarybtn{background:var(--gold);color:#1c1608;border:none;padding:9px 18px;border-radius:8px;font-size:13.5px;font-weight:600;cursor:pointer;font-family:inherit;}
+  .primarybtn:hover{background:var(--gold-bright);}
+
+  .leaf-particle{position:fixed;top:-30px;font-size:20px;pointer-events:none;z-index:50;animation:fall linear forwards;}
+  @keyframes fall{
+    to{transform:translateY(105vh) rotate(360deg);opacity:0.15;}
+  }
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--bg-panel-2);border:1px solid var(--gold);color:var(--cream);padding:10px 18px;border-radius:8px;font-size:13.5px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;}
+  .toast.show{opacity:1;}
+
+  footer.savenote{margin-top:30px;font-size:11.5px;color:var(--cream-dim);opacity:0.6;text-align:center;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="brandmark">
+        <svg viewBox="0 0 100 100" width="46" height="46" role="img" aria-label="LTL logo">
+          <circle cx="50" cy="50" r="47" fill="#122019" stroke="#D4A82C" stroke-width="3"/>
+          <path d="M50 20 L79 47 L21 47 Z" fill="#D4A82C"/>
+          <ellipse cx="50" cy="47.5" rx="30" ry="4.5" fill="#F2C94C"/>
+          <circle cx="50" cy="59" r="9.5" fill="#F2C94C"/>
+          <path d="M31 84 Q50 63 69 84 L69 88 L31 88 Z" fill="#F2C94C"/>
+          <text x="50" y="95" font-size="8" fill="#F3ECDC" text-anchor="middle" font-family="Georgia, serif" letter-spacing="1">LTL</text>
+        </svg>
+      </div>
+      <h1>Farmer Lucky Draw<span class="lo">ຈົກສະຫລາກລາງວັນທ້າຍລະດູການປູກຢາສູບ</span></h1>
+    </div>
+    <nav class="tabs">
+      <button data-tab="setup" class="active">Setup<span class="lo">ຕັ້ງຄ່າລາງວັນ</span></button>
+      <button data-tab="draw">Draw<span class="lo">ຈົກສະຫລາກ</span></button>
+      <button data-tab="results">Results<span class="lo">ຜົນລາງວັນ</span></button>
+    </nav>
+  </header>
+
+  <!-- SETUP -->
+  <section class="panel active" id="panel-setup">
+    <div class="round-grid" id="roundGrid"></div>
+    <button class="addbtn" id="addRoundBtn">+ Add prize round&nbsp;&nbsp;<span class="lo">ເພີ່ມຮອບລາງວັນ</span></button>
+
+    <div class="settingsbar">
+      <label class="switch">
+        <input type="checkbox" id="excludeToggle" checked>
+        <span class="slider-toggle"></span>
+      </label>
+      <span>Don't let a farmer win twice across all rounds &nbsp;<span class="lo">ບໍ່ໃຫ້ຊາວສວນຖືກລາງວັນຊ້ຳໃນທຸກຮອບ</span></span>
+    </div>
+    <div class="settingsbar">
+      <label class="switch">
+        <input type="checkbox" id="soundToggle" checked>
+        <span class="slider-toggle"></span>
+      </label>
+      <span>Play sound during the draw &nbsp;<span class="lo">ເປີດສຽງລະຫວ່າງຈົກສະຫລາກ</span></span>
+    </div>
+
+    <div class="customsound-box">
+      <div class="customsound-titlerow">
+        <p class="customsound-title">Custom sounds <span class="lo">ສຽງກຳນົດເອງ</span></p>
+        <button class="ghostbtn" id="previewSoundBtn" type="button">Preview <span class="lo">ຟັງລອງ</span></button>
+      </div>
+      <p class="customsound-hint">Upload your own MP3/WAV clips for the draw. Any slot left empty falls back to a default award-ceremony beat.<br><span class="lo">ອັບໂຫລດໄຟລ໌ສຽງ MP3/WAV ຂອງທ່ານເອງສຳລັບການຈົກສະຫລາກ. ຊ່ອງໃດບໍ່ໄດ້ອັບໂຫລດ ຈະໃຊ້ສຽງຈັງຫວະງານລ້ຽງແທນ.</span></p>
+      <div id="customSoundRows"></div>
+    </div>
+  </section>
+
+  <!-- DRAW -->
+  <section class="panel" id="panel-draw">
+    <div class="draw-layout">
+      <div class="round-list" id="roundList"></div>
+      <div class="stage" id="stage"></div>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section class="panel" id="panel-results">
+    <div class="resultsbar">
+      <div style="font-size:13px;color:var(--cream-dim);">Winners announced so far <span class="lo">ລາຍຊື່ຜູ້ໂຊກດີທັງໝົດ</span></div>
+      <div class="btnrow">
+        <button class="ghostbtn" id="clearAllBtn">Clear all data <span class="lo">ລຶບຂໍ້ມູນທັງໝົດ</span></button>
+        <button class="primarybtn" id="exportBtn">Export CSV <span class="lo">ສົ່ງອອກໄຟລ໌</span></button>
+      </div>
+    </div>
+    <table class="resultstbl" id="resultsTable"></table>
+  </section>
+
+  <footer class="savenote">Saved automatically on this device / ບັນທຶກອັດຕະໂນມັດໃນເຄື່ອງນີ້</footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = "ltl_lucky_draw_v1";
+  var uid = function(){ return Math.random().toString(36).slice(2,9); };
+
+  var defaultRounds = [
+    {id:uid(), nameEn:"Blue Tarpaulin (4x4)", nameLo:"ຜ້າໃບສີຟ້າ (4x4)", count:5, poolRaw:"", pool:[], winners:[], drawn:false, photo:null},
+    {id:uid(), nameEn:"Electric Thermometer", nameLo:"ເຄື່ອງວັດອຸນຫະພູມໄຟຟ້າ", count:5, poolRaw:"", pool:[], winners:[], drawn:false, photo:null},
+    {id:uid(), nameEn:"Stainless Sprayer 20L", nameLo:"ເຄື່ອງພົ່ນຢາສະແຕນເລດ 20 ລິດ", count:5, poolRaw:"", pool:[], winners:[], drawn:false, photo:null},
+    {id:uid(), nameEn:"Fertilizer 12-12-18", nameLo:"ຝຸ່ນ 12-12-18", count:5, poolRaw:"", pool:[], winners:[], drawn:false, photo:null},
+    {id:uid(), nameEn:"Safety Rubber Boot", nameLo:"ເກີບບູດນິລະໄພ", count:5, poolRaw:"", pool:[], winners:[], drawn:false, photo:null}
+  ];
+
+  var state = {
+    rounds: defaultRounds,
+    excludePrevious: true,
+    soundEnabled: true,
+    activeRoundId: defaultRounds[0].id
+  };
+
+  /* ---------------- SOUND (synthesized, no audio files, works fully offline) ---------------- */
+  var audioCtx = null;
+  var noiseBuffer = null;
+  function ensureAudio(){
+    if(!audioCtx){
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if(!Ctx) return null;
+      audioCtx = new Ctx();
+      var len = audioCtx.sampleRate * 1.2;
+      noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      var data = noiseBuffer.getChannelData(0);
+      for(var i=0;i<len;i++){ data[i] = Math.random()*2 - 1; }
+    }
+    if(audioCtx.state === "suspended"){ audioCtx.resume(); }
+    return audioCtx;
+  }
+  function playTone(freq, duration, type, startOffset, peakGain){
+    if(!state.soundEnabled) return;
+    var ctx = ensureAudio();
+    if(!ctx) return;
+    var t = ctx.currentTime + (startOffset||0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = type || "sine";
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(peakGain||0.12, t+0.006);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t); osc.stop(t+duration+0.03);
+  }
+  function playSweep(freqStart, freqEnd, duration, startOffset, peakGain){
+    if(!state.soundEnabled) return;
+    var ctx = ensureAudio();
+    if(!ctx) return;
+    var t = ctx.currentTime + (startOffset||0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(freqStart, t);
+    osc.frequency.exponentialRampToValueAtTime(Math.max(freqEnd,20), t+duration);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(peakGain||0.12, t+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(t); osc.stop(t+duration+0.03);
+  }
+  function playNoise(duration, filterFreq, q, peakGain, startOffset, filterType){
+    if(!state.soundEnabled) return;
+    var ctx = ensureAudio();
+    if(!ctx || !noiseBuffer) return;
+    var t = ctx.currentTime + (startOffset||0);
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    var filt = ctx.createBiquadFilter();
+    filt.type = filterType || "bandpass";
+    filt.frequency.value = filterFreq;
+    filt.Q.value = q||3;
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(peakGain||0.12, t+0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+duration);
+    src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+    src.start(t); src.stop(t+duration+0.03);
+  }
+  function playRiser(duration, freqStart, freqEnd, peakGain, startOffset){
+    if(!state.soundEnabled) return;
+    var ctx = ensureAudio();
+    if(!ctx || !noiseBuffer) return;
+    var t = ctx.currentTime + (startOffset||0);
+    var src = ctx.createBufferSource();
+    src.buffer = noiseBuffer;
+    src.loop = true;
+    var filt = ctx.createBiquadFilter();
+    filt.type = "bandpass";
+    filt.Q.value = 1.1;
+    filt.frequency.setValueAtTime(freqStart, t);
+    filt.frequency.exponentialRampToValueAtTime(Math.max(freqEnd,80), t+duration);
+    var gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.linearRampToValueAtTime(peakGain||0.14, t+duration*0.75);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t+duration);
+    src.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+    src.start(t); src.stop(t+duration+0.05);
+  }
+
+  var soundPacks = {
+    festival: {
+      label: "Festival drum & gong",
+      labelLo: "ກອງ ແລະ ຄ້ອງບຸນ",
+      tick: function(){ playNoise(0.05, 210, 5, 0.10, 0); playTone(85, 0.05, "sine", 0, 0.05); },
+      stop: function(idx){
+        playNoise(0.14, 260 - (idx%4)*12, 4, 0.16, 0);
+        playTone(148 - (idx%4)*6, 0.34, "sine", 0, 0.15);
+      },
+      fanfare: function(){
+        playNoise(0.9, 1600, 1, 0.10, 0);
+        [130.8, 196.0, 261.6].forEach(function(f,i){ playTone(f, 0.9, "sine", i*0.05, 0.16); });
+        for(var i=0;i<5;i++){ playNoise(0.16, 3000+i*380, 3, 0.05, 0.05+i*0.07); }
+      }
+    },
+    casino: {
+      label: "Casino chime",
+      labelLo: "ສຽງລະຄັງກາຊິໂນ",
+      tick: function(){ playTone(1150, 0.045, "square", 0, 0.045); },
+      stop: function(idx){
+        playTone(660 + (idx%6)*38, 0.14, "sine", 0, 0.13);
+        playTone(990 + (idx%6)*38, 0.14, "sine", 0.035, 0.09);
+      },
+      fanfare: function(){
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach(function(f,i){ playTone(f, 0.4, "triangle", i*0.09, 0.15); });
+        playSweep(500, 1800, 0.5, 0.42, 0.12);
+      }
+    },
+    coin: {
+      label: "Coin shower",
+      labelLo: "ຝົນຫຼຽນເງິນ",
+      tick: function(){ playTone(1800, 0.03, "square", 0, 0.05); playTone(1400, 0.03, "square", 0.02, 0.03); },
+      stop: function(idx){
+        playTone(1600 - (idx%5)*40, 0.09, "triangle", 0, 0.14);
+        playTone(1200 - (idx%5)*40, 0.09, "triangle", 0.05, 0.10);
+      },
+      fanfare: function(){
+        for(var i=0;i<10;i++){
+          var f = 1800 - i*70 + Math.random()*40;
+          playTone(f, 0.16, "triangle", i*0.055, 0.13);
+        }
+        [261.6, 329.6, 392.0, 523.25].forEach(function(f,i){ playTone(f, 0.5, "sine", 0.15+i*0.02, 0.09); });
+      }
+    },
+    trumpet: {
+      label: "Trumpet fanfare",
+      labelLo: "ແກນລົມໄຊຊະນະ",
+      tick: function(){ playTone(700, 0.03, "triangle", 0, 0.06); },
+      stop: function(idx){
+        playTone(392.0, 0.16, "sawtooth", 0, 0.10);
+        playTone(493.9, 0.16, "sawtooth", 0, 0.08);
+      },
+      fanfare: function(){
+        var chords = [[261.6,329.6,392.0],[293.7,349.2,440.0],[329.6,392.0,493.9],[392.0,493.9,587.3]];
+        chords.forEach(function(chord, i){
+          chord.forEach(function(f){ playTone(f, 0.5, "sawtooth", i*0.18, 0.09); });
+        });
+        [392.0,493.9,587.3,783.99].forEach(function(f){ playTone(f, 1.1, "sawtooth", 0.72, 0.11); });
+      }
+    },
+    edm: {
+      label: "Award ceremony (brisk dance beat)",
+      labelLo: "ຈັງຫວະງານລ້ຽງ ໄວແລະມ່ວນ",
+      tick: function(){
+        playTone(58, 0.06, "sine", 0, 0.11);
+        playNoise(0.02, 5200, 9, 0.035, 0, "highpass");
+      },
+      stop: function(idx){
+        var bump = (idx%4)*7;
+        playTone(220+bump, 0.11, "sawtooth", 0, 0.11);
+        playTone(277+bump, 0.11, "square", 0, 0.07);
+        playNoise(0.09, 2200, 2.2, 0.11, 0);
+      },
+      fanfare: function(){
+        playRiser(0.65, 300, 6500, 0.17, 0);
+        playTone(55, 0.55, "sine", 0.63, 0.20);
+        playNoise(0.35, 4200, 0.9, 0.18, 0.63);
+        [261.6,329.6,392.0,523.25].forEach(function(f){ playTone(f, 0.6, "sawtooth", 0.64, 0.11); });
+        for(var i=0;i<7;i++){
+          var t0 = 0.95 + i*0.16;
+          playTone(58, 0.05, "sine", t0, 0.10);
+          playNoise(0.02, 6000, 10, 0.045, t0+0.08, "highpass");
+        }
+        for(var j=0;j<4;j++){ playNoise(0.2, 3200+j*350, 2, 0.05, 1.05+j*0.12); }
+      }
+    }
+  };
+
+  /* ---------------- CUSTOM UPLOADED SOUNDS ---------------- */
+  var CUSTOM_SLOTS = [
+    {key:"tick", labelEn:"Spin tick sound", labelLo:"ສຽງລະຫວ່າງໝູນ", trim:true},
+    {key:"fanfare", labelEn:"Finale sound", labelLo:"ສຽງໄຊໂຊກສຸດທ້າຍ", trim:false}
+  ];
+  var customBuffers = { tick:null, fanfare:null };
+  var customNames = { tick:null, fanfare:null };
+  var customActiveSources = { tick:null, fanfare:null };
+
+  function resizeImageFile(file, maxDim, quality){
+    return new Promise(function(resolve, reject){
+      var reader = new FileReader();
+      reader.onload = function(e){
+        var img = new Image();
+        img.onload = function(){
+          var w = img.width, h = img.height;
+          var scale = Math.min(1, (maxDim||480) / Math.max(w, h));
+          var cw = Math.max(1, Math.round(w*scale));
+          var ch = Math.max(1, Math.round(h*scale));
+          var canvas = document.createElement("canvas");
+          canvas.width = cw; canvas.height = ch;
+          var c2d = canvas.getContext("2d");
+          c2d.fillStyle = "#ffffff";
+          c2d.fillRect(0, 0, cw, ch);
+          c2d.drawImage(img, 0, 0, cw, ch);
+          resolve(canvas.toDataURL("image/jpeg", quality||0.82));
+        };
+        img.onerror = function(){ reject(new Error("bad image")); };
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function base64ToArrayBuffer(dataUrl){
+    var base64 = dataUrl.split(",")[1] || dataUrl;
+    var binary = atob(base64);
+    var bytes = new Uint8Array(binary.length);
+    for(var i=0;i<binary.length;i++){ bytes[i] = binary.charCodeAt(i); }
+    return bytes.buffer;
+  }
+
+  function stopCustomSource(slotKey){
+    var src = customActiveSources[slotKey];
+    if(src){
+      try{ src.stop(); }catch(e){ /* already stopped */ }
+      customActiveSources[slotKey] = null;
+    }
+  }
+
+  // Stops any previous instance of this slot before starting the new one, so overlapping
+  // uploads (a full song, a long "loading" clip, etc.) never pile up on top of each other.
+  function playCustomBuffer(slotKey, peakGain, trim, loop){
+    if(!state.soundEnabled) return null;
+    var ctx = ensureAudio();
+    var buffer = customBuffers[slotKey];
+    if(!ctx || !buffer) return null;
+    stopCustomSource(slotKey);
+    var src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = !!loop;
+    var gain = ctx.createGain();
+    gain.gain.value = (peakGain==null) ? 0.9 : peakGain;
+    src.connect(gain); gain.connect(ctx.destination);
+    var t = ctx.currentTime;
+    src.start(t);
+    if(trim && !loop){ try{ src.stop(t+0.5); }catch(e){} }
+    src.onended = function(){ if(customActiveSources[slotKey] === src){ customActiveSources[slotKey] = null; } };
+    customActiveSources[slotKey] = src;
+    return src;
+  }
+
+  // Custom "tick" is often a full clip rather than a short click, so instead of
+  // retriggering it every ~90ms (which stacked overlapping copies), it plays once,
+  // looped, for the duration of the spin, and is stopped explicitly when the spin ends.
+  function startTickLoop(){
+    if(customBuffers.tick){
+      playCustomBuffer("tick", 0.45, false, true);
+      return null;
+    }
+    return setInterval(function(){ soundPacks.edm.tick(); }, 90);
+  }
+  function stopTickLoop(intervalId){
+    if(intervalId){ clearInterval(intervalId); }
+    stopCustomSource("tick");
+  }
+
+  soundPacks.custom = {
+    label: "Custom (your own uploads)",
+    labelLo: "ກຳນົດເອງ (ອັບໂຫລດສຽງທ່ານເອງ)",
+    tick: function(){ if(!customBuffers.tick){ soundPacks.edm.tick(); } },
+    stop: function(idx){ soundPacks.edm.stop(idx); },
+    fanfare: function(){
+      stopCustomSource("tick");
+      if(customBuffers.fanfare){ playCustomBuffer("fanfare", 0.9, false, false); }
+      else { soundPacks.edm.fanfare(); }
+    }
+  };
+
+  async function handleCustomSoundFile(slotKey, file){
+    if(!file) return;
+    var reader = new FileReader();
+    var dataUrl = await new Promise(function(resolve, reject){
+      reader.onload = function(){ resolve(reader.result); };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+    var ctx = ensureAudio();
+    var arrBuf = base64ToArrayBuffer(dataUrl);
+    var decoded;
+    try{
+      decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+    }catch(e){
+      showToast("Could not read that audio file / ອ່ານໄຟລ໌ສຽງນີ້ບໍ່ໄດ້");
+      return;
+    }
+    customBuffers[slotKey] = decoded;
+    customNames[slotKey] = file.name;
+    try{
+      if(window.storage){
+        if(dataUrl.length > 6800000){
+          showToast("Saved for this session only \u2014 file too large to remember next time / ໃຊ້ໄດ້ສະເພາະຄັ້ງນີ້ ໄຟລ໌ໃຫຍ່ເກີນໄປທີ່ຈະບັນທຶກ");
+        } else {
+          await window.storage.set("ltl_custom_sound_" + slotKey, JSON.stringify({name:file.name, dataUrl:dataUrl}), false);
+        }
+      }
+    }catch(e){ /* ignore storage failure, sound still works this session */ }
+    renderCustomSoundRows();
+    showToast("Custom sound loaded / ໂຫລດສຽງກຳນົດເອງແລ້ວ");
+  }
+
+  async function clearCustomSoundSlot(slotKey){
+    stopCustomSource(slotKey);
+    customBuffers[slotKey] = null;
+    customNames[slotKey] = null;
+    try{
+      if(window.storage){ await window.storage.delete("ltl_custom_sound_" + slotKey, false); }
+    }catch(e){ /* nothing saved, fine */ }
+    renderCustomSoundRows();
+  }
+
+  async function loadCustomSoundsFromStorage(){
+    if(!window.storage) return;
+    for(var i=0;i<CUSTOM_SLOTS.length;i++){
+      var slotKey = CUSTOM_SLOTS[i].key;
+      try{
+        var res = await window.storage.get("ltl_custom_sound_" + slotKey, false);
+        if(res && res.value){
+          var parsed = JSON.parse(res.value);
+          var ctx = ensureAudio();
+          var arrBuf = base64ToArrayBuffer(parsed.dataUrl);
+          var decoded = await ctx.decodeAudioData(arrBuf.slice(0));
+          customBuffers[slotKey] = decoded;
+          customNames[slotKey] = parsed.name;
+        }
+      }catch(e){ /* no saved sound for this slot, or couldn't decode; skip */ }
+    }
+  }
+
+  function renderCustomSoundRows(){
+    var container = document.getElementById("customSoundRows");
+    if(!container) return;
+    container.innerHTML = "";
+    CUSTOM_SLOTS.forEach(function(slot){
+      var row = document.createElement("div");
+      row.className = "custom-sound-row";
+      row.innerHTML =
+        '<span class="csr-label">'+slot.labelEn+' <span class="lo">'+slot.labelLo+'</span></span>' +
+        '<label class="filebtn">Choose file<span class="lo">ເລືອກໄຟລ໌</span><input type="file" accept="audio/*" data-slot="'+slot.key+'" style="display:none;"></label>' +
+        '<span class="csr-filename">'+(customNames[slot.key] ? escapeHTML(customNames[slot.key]) : 'No file chosen \u00B7 ຍັງບໍ່ໄດ້ເລືອກໄຟລ໌')+'</span>' +
+        (customNames[slot.key] ? '<button class="delbtn" data-clearslot="'+slot.key+'">Remove</button>' : '');
+      container.appendChild(row);
+    });
+    container.querySelectorAll("input[type=file]").forEach(function(input){
+      input.addEventListener("change", function(){
+        var slotKey = input.getAttribute("data-slot");
+        if(input.files && input.files[0]){ handleCustomSoundFile(slotKey, input.files[0]); }
+      });
+    });
+    container.querySelectorAll("[data-clearslot]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        clearCustomSoundSlot(btn.getAttribute("data-clearslot"));
+      });
+    });
+  }
+
+  function activePack(){ return soundPacks.custom; }
+  function playTick(){ activePack().tick(); }
+  function playSlotStop(idx){ activePack().stop(idx); }
+  function playFanfare(){ activePack().fanfare(); }
+
+  var els = {
+    roundGrid: document.getElementById("roundGrid"),
+    addRoundBtn: document.getElementById("addRoundBtn"),
+    excludeToggle: document.getElementById("excludeToggle"),
+    soundToggle: document.getElementById("soundToggle"),
+    previewSoundBtn: document.getElementById("previewSoundBtn"),
+    roundList: document.getElementById("roundList"),
+    stage: document.getElementById("stage"),
+    resultsTable: document.getElementById("resultsTable"),
+    exportBtn: document.getElementById("exportBtn"),
+    clearAllBtn: document.getElementById("clearAllBtn"),
+    toast: document.getElementById("toast")
+  };
+
+  function parsePool(raw){
+    if(!raw) return [];
+    var parts = raw.split(/[\n,;\t]+/).map(function(s){return s.trim();}).filter(Boolean);
+    var seen = {}; var out = [];
+    parts.forEach(function(p){ if(!seen[p]){ seen[p]=true; out.push(p); } });
+    return out;
+  }
+
+  function allPreviousWinners(excludeRoundId){
+    var used = {};
+    state.rounds.forEach(function(r){
+      if(r.id === excludeRoundId) return;
+      (r.winners||[]).forEach(function(w){ used[w]=true; });
+    });
+    return used;
+  }
+
+  function showToast(msg){
+    els.toast.textContent = msg;
+    els.toast.classList.add("show");
+    setTimeout(function(){ els.toast.classList.remove("show"); }, 2200);
+  }
+
+  async function saveState(){
+    try{
+      if(window.storage){
+        await window.storage.set(STORAGE_KEY, JSON.stringify(state), false);
+      }
+    }catch(e){ /* storage unavailable, continue silently */ }
+  }
+
+  async function loadState(){
+    try{
+      if(window.storage){
+        var res = await window.storage.get(STORAGE_KEY, false);
+        if(res && res.value){
+          var parsed = JSON.parse(res.value);
+          if(parsed && parsed.rounds && parsed.rounds.length){
+            state = parsed;
+          }
+        }
+      }
+    }catch(e){ /* no saved state yet */ }
+  }
+
+  /* ---------------- SETUP RENDER ---------------- */
+  function renderSetup(){
+    els.roundGrid.innerHTML = "";
+    state.rounds.forEach(function(r, i){
+      r.pool = parsePool(r.poolRaw);
+      var card = document.createElement("div");
+      card.className = "round-card";
+      card.innerHTML =
+        '<span class="idx">'+ String(i+1).padStart(2,"0") +'</span>' +
+        '<div class="namerow">' +
+          '<div><label>Prize name (EN)</label><input type="text" data-field="nameEn" value="'+escapeAttr(r.nameEn)+'"></div>' +
+          '<div><label class="lo">ຊື່ລາງວັນ (ລາວ)</label><input type="text" class="lo" data-field="nameLo" value="'+escapeAttr(r.nameLo)+'"></div>' +
+        '</div>' +
+        '<label>Prize photo (optional) <span class="lo">ຮູບລາງວັນ (ຖ້າມີ)</span></label>' +
+        '<div class="prizephoto-row">' +
+          (r.photo
+            ? '<img class="prizephoto-thumb" src="'+r.photo+'" alt="">'
+            : '<div class="prizephoto-placeholder">No photo<br><span class="lo">ຍັງບໍ່ມີຮູບ</span></div>') +
+          '<div class="prizephoto-actions">' +
+            '<label class="filebtn">Choose image<span class="lo">ເລືອກຮູບ</span><input type="file" accept="image/*" data-photo="'+r.id+'" style="display:none;"></label>' +
+            (r.photo ? '<button class="delbtn" data-clearphoto="'+r.id+'">Remove photo</button>' : '') +
+          '</div>' +
+        '</div>' +
+        '<label>Number of winners to draw <span class="lo">ຈຳນວນຜູ້ໂຊກດີ</span></label>' +
+        '<input type="number" min="1" data-field="count" value="'+r.count+'" style="max-width:110px;">' +
+        '<label>Farmer ID pool <span class="lo">ລະຫັດຊາວສວນ (ປ້ອນ ID ເປັນແຖວຕັ້ງ ຫຼື ນອນ ຂັ້ນດ້ວຍ ,)</span></label>' +
+        '<textarea data-field="poolRaw" placeholder="LPNBHR1073&#10;LPNBHR2019&#10;OUNMMT2020 ...">'+escapeHTML(r.poolRaw)+'</textarea>' +
+        '<div class="metarow">' +
+          '<span class="count-badge'+(r.pool.length < r.count ? ' warn':'')+'">'+r.pool.length+' ID'+(r.pool.length===1?'':'s')+' loaded</span>' +
+          '<button class="delbtn" data-del="'+r.id+'">Remove round</button>' +
+        '</div>' +
+        (r.drawn ? '<div class="winners-inline">Drawn: '+r.winners.join(", ")+'</div>' : '');
+      els.roundGrid.appendChild(card);
+
+      var photoInput = card.querySelector("[data-photo]");
+      photoInput.addEventListener("change", async function(){
+        if(!photoInput.files || !photoInput.files[0]) return;
+        try{
+          var dataUrl = await resizeImageFile(photoInput.files[0], 480, 0.82);
+          r.photo = dataUrl;
+          saveState();
+          renderSetup();
+          renderDrawList();
+          renderStage();
+          showToast("Prize photo added / ເພີ່ມຮູບລາງວັນແລ້ວ");
+        }catch(e){
+          showToast("Could not read that image / ອ່ານຮູບນີ້ບໍ່ໄດ້");
+        }
+      });
+      var clearPhotoBtn = card.querySelector("[data-clearphoto]");
+      if(clearPhotoBtn){
+        clearPhotoBtn.addEventListener("click", function(){
+          r.photo = null;
+          saveState();
+          renderSetup();
+          renderDrawList();
+          renderStage();
+        });
+      }
+
+      card.querySelectorAll("[data-field]").forEach(function(input){
+        input.addEventListener("input", function(){
+          var field = input.getAttribute("data-field");
+          if(field === "count"){
+            r.count = Math.max(1, parseInt(input.value||"1",10));
+          } else {
+            r[field] = input.value;
+          }
+          if(field === "poolRaw"){
+            r.pool = parsePool(r.poolRaw);
+          }
+          saveState();
+          renderSetupBadgeOnly(card, r);
+          renderDrawList();
+        });
+      });
+      card.querySelector("[data-del]").addEventListener("click", function(){
+        if(!confirm("Remove this prize round? / ລຶບຮອບລາງວັນນີ້?")) return;
+        state.rounds = state.rounds.filter(function(x){ return x.id !== r.id; });
+        if(state.activeRoundId === r.id){
+          state.activeRoundId = state.rounds.length ? state.rounds[0].id : null;
+        }
+        saveState();
+        renderAll();
+      });
+    });
+  }
+
+  function renderSetupBadgeOnly(card, r){
+    var badge = card.querySelector(".count-badge");
+    badge.textContent = r.pool.length + " ID" + (r.pool.length===1?"":"s") + " loaded";
+    badge.classList.toggle("warn", r.pool.length < r.count);
+  }
+
+  function escapeHTML(s){
+    return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function escapeAttr(s){
+    return escapeHTML(s).replace(/"/g,"&quot;");
+  }
+
+  /* ---------------- DRAW RENDER ---------------- */
+  function renderDrawList(){
+    els.roundList.innerHTML = "";
+    if(!state.rounds.length){
+      els.roundList.innerHTML = '<div style="font-size:12.5px;color:var(--cream-dim);">Add a prize round in Setup first.<br><span class="lo">ເພີ່ມຮອບລາງວັນໃນໜ້າຕັ້ງຄ່າກ່ອນ</span></div>';
+      return;
+    }
+    state.rounds.forEach(function(r){
+      var pill = document.createElement("button");
+      pill.className = "round-pill" + (r.id === state.activeRoundId ? " selected" : "");
+      pill.innerHTML =
+        (r.photo ? '<img class="pill-thumb" src="'+r.photo+'" alt="">' : '') +
+        '<span class="rn">'+escapeHTML(r.nameEn||"(untitled)")+'</span>' +
+        '<span class="rt lo">'+escapeHTML(r.nameLo||"")+'</span>' +
+        '<span class="rmeta"><span class="status '+(r.drawn?'done':'pending')+'">'+(r.drawn?'Drawn':'Pending')+'</span><span>'+ (r.pool||[]).length +' IDs</span></span>';
+      pill.addEventListener("click", function(){
+        state.activeRoundId = r.id;
+        saveState();
+        renderDrawList();
+        renderStage();
+      });
+      els.roundList.appendChild(pill);
+    });
+  }
+
+  function getActiveRound(){
+    return state.rounds.find(function(r){ return r.id === state.activeRoundId; });
+  }
+
+  function renderStage(){
+    var r = getActiveRound();
+    if(!r){
+      els.stage.innerHTML = '<div class="empty-msg">Select or add a prize round to begin the draw.<br><span class="lo">ເລືອກ ຫຼືເພີ່ມຮອບລາງວັນເພື່ອເລີ່ມຈົກສະຫລາກ</span></div>';
+      return;
+    }
+    r.pool = parsePool(r.poolRaw);
+    var used = state.excludePrevious ? allPreviousWinners(r.id) : {};
+    var available = r.pool.filter(function(id){ return !used[id]; });
+
+    var html = '';
+    html += r.photo ? '<img class="stage-photo" src="'+r.photo+'" alt="">' : '';
+    html += '<p class="prizename">'+escapeHTML(r.nameEn||"(untitled prize)")+'</p>';
+    html += '<p class="prizename-lo lo">'+escapeHTML(r.nameLo||"")+'</p>';
+    html += '<p class="poolinfo">'+available.length+' eligible Farmer IDs in pool &middot; drawing '+r.count+' winner'+(r.count===1?'':'s')+
+            ' <span class="lo">&middot; ລາຍຊື່ທີ່ມີສິດ '+available.length+' &middot; ຈັບ '+r.count+' ລາງວັນ</span></p>';
+
+    html += '<div class="reels" id="reelsRow">';
+    for(var i=0;i<r.count;i++){
+      var shown = r.drawn && r.winners[i] ? r.winners[i] : "— — —";
+      html += '<div class="flap'+(r.drawn?' stopped':'')+'" data-slot="'+i+'"><div class="flabel">Winner '+(i+1)+'</div><div class="fval">'+shown+'</div></div>';
+    }
+    html += '</div>';
+
+    if(!r.drawn){
+      var disabled = available.length < r.count ? 'disabled' : '';
+      html += '<button class="drawbtn" id="drawBtn" '+disabled+'>DRAW<span class="lo">ຈົກສະຫລາກ</span></button>';
+      if(available.length < r.count){
+        html += '<p style="color:var(--danger);font-size:12.5px;margin-top:10px;">Not enough eligible Farmer IDs for '+r.count+' winners. Add more IDs or lower the count.<br><span class="lo">ລາຍຊື່ບໍ່ພຽງພໍສຳລັບ '+r.count+' ລາງວັນ ກະລຸນາເພີ່ມລາຍຊື່ ຫຼືຫຼຸດຈຳນວນ</span></p>';
+      }
+    } else {
+      html += '<div class="redraw-row">' +
+              '<button class="ghostbtn" id="redrawBtn">Redraw this round <span class="lo">ຈັບໃໝ່</span></button>' +
+              '</div>';
+    }
+
+    els.stage.innerHTML = html;
+
+    var btn = document.getElementById("drawBtn");
+    if(btn) btn.addEventListener("click", function(){ runDraw(r, available); });
+    var rbtn = document.getElementById("redrawBtn");
+    if(rbtn) rbtn.addEventListener("click", function(){
+      if(!confirm("Redraw this round? Previous winners for this round will be replaced.\n\nຈົກສະຫລາກຮອບນີ້ໃໝ່? ລາຍຊື່ຜູ້ໂຊກດີເດີມຂອງຮອບນີ້ຈະຖືກແທນທີ່")) return;
+      r.drawn = false; r.winners = [];
+      saveState();
+      renderStage();
+      renderDrawList();
+      renderResults();
+    });
+  }
+
+  function runDraw(r, availablePool){
+    var btn = document.getElementById("drawBtn");
+    if(btn) btn.disabled = true;
+
+    var shuffled = availablePool.slice();
+    for(var i=shuffled.length-1;i>0;i--){
+      var j = Math.floor(Math.random()*(i+1));
+      var tmp = shuffled[i]; shuffled[i]=shuffled[j]; shuffled[j]=tmp;
+    }
+    var finalWinners = shuffled.slice(0, r.count);
+
+    ensureAudio();
+    var slots = document.querySelectorAll('#reelsRow .flap');
+    var intervals = [];
+
+    var tickTimer = startTickLoop();
+
+    var stoppedCount = 0;
+    slots.forEach(function(slot, idx){
+      slot.classList.add("spinning");
+      var valEl = slot.querySelector(".fval");
+      var iv = setInterval(function(){
+        var randomId = availablePool[Math.floor(Math.random()*availablePool.length)] || "----";
+        valEl.textContent = randomId;
+      }, 55);
+      intervals.push(iv);
+
+      var stopDelay = 900 + idx*450 + Math.random()*300;
+      setTimeout(function(){
+        clearInterval(iv);
+        valEl.textContent = "\u2022 \u2022 \u2022";
+        slot.classList.remove("spinning");
+        slot.classList.add("locked-hidden");
+        playSlotStop(idx);
+        stoppedCount++;
+        if(stoppedCount === slots.length){
+          stopTickLoop(tickTimer);
+          setTimeout(function(){
+            revealAllWinners(slots, finalWinners, r);
+          }, 600);
+        }
+      }, stopDelay);
+    });
+  }
+
+  function revealAllWinners(slots, finalWinners, r){
+    slots.forEach(function(slot, i){
+      var valEl = slot.querySelector(".fval");
+      valEl.textContent = finalWinners[i];
+      slot.classList.remove("locked-hidden");
+      slot.classList.add("stopped", "revealed");
+    });
+    playFanfare();
+    finishDraw(r, finalWinners);
+  }
+
+  function finishDraw(r, finalWinners){
+    r.winners = finalWinners;
+    r.drawn = true;
+    saveState();
+    spawnLeaves();
+    showToast("Winners locked in / ບັນທຶກຜູ້ໂຊກດີແລ້ວ");
+    setTimeout(function(){
+      renderDrawList();
+      renderResults();
+      renderStage();
+    }, 700);
+  }
+
+  function spawnLeaves(){
+    var leaves = ["\u{1F343}","\u{1F342}"];
+    for(var i=0;i<26;i++){
+      (function(){
+        var el = document.createElement("div");
+        el.className = "leaf-particle";
+        el.textContent = leaves[Math.floor(Math.random()*leaves.length)];
+        el.style.left = Math.random()*100 + "vw";
+        el.style.animationDuration = (2.4 + Math.random()*1.8) + "s";
+        el.style.fontSize = (14 + Math.random()*12) + "px";
+        document.body.appendChild(el);
+        el.addEventListener("animationend", function(){ el.remove(); });
+      })();
+    }
+  }
+
+  /* ---------------- RESULTS ---------------- */
+  function renderResults(){
+    var rows = state.rounds.filter(function(r){ return r.drawn; });
+    if(!rows.length){
+      els.resultsTable.innerHTML = '<tr><td style="color:var(--cream-dim);padding:20px 4px;">No rounds drawn yet.<br><span class="lo">ຍັງບໍ່ມີຮອບທີ່ຈົກສະຫລາກແລ້ວ</span></td></tr>';
+      return;
+    }
+    var html = '<tr><th>Prize / ລາງວັນ</th><th>Winners / ຜູ້ໂຊກດີ</th></tr>';
+    rows.forEach(function(r){
+      html += '<tr><td>' +
+              (r.photo ? '<img class="resulttbl-thumb" src="'+r.photo+'" alt="">' : '') +
+              '<strong>'+escapeHTML(r.nameEn)+'</strong><br><span class="lo" style="color:var(--gold-bright);">'+escapeHTML(r.nameLo)+'</span></td>' +
+              '<td>' + r.winners.map(function(w){ return '<span class="winnerchip">'+escapeHTML(w)+'</span>'; }).join("") + '</td></tr>';
+    });
+    els.resultsTable.innerHTML = html;
+  }
+
+  function exportCSV(){
+    var lines = ["Prize (EN),Prize (TH),Winner Farmer ID"];
+    state.rounds.forEach(function(r){
+      if(!r.drawn) return;
+      r.winners.forEach(function(w){
+        lines.push('"'+r.nameEn.replace(/"/g,'""')+'","'+r.nameLo.replace(/"/g,'""')+'","'+w+'"');
+      });
+    });
+    if(lines.length === 1){
+      showToast("No results to export yet / ຍັງບໍ່ມີຜົນໃຫ້ສົ່ງອອກ");
+      return;
+    }
+    var blob = new Blob([lines.join("\n")], {type:"text/csv;charset=utf-8;"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "LTL_Lucky_Draw_Results.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ---------------- TABS ---------------- */
+  function switchTab(name){
+    document.querySelectorAll("nav.tabs button").forEach(function(b){
+      b.classList.toggle("active", b.getAttribute("data-tab") === name);
+    });
+    document.querySelectorAll(".panel").forEach(function(p){
+      p.classList.remove("active");
+    });
+    document.getElementById("panel-"+name).classList.add("active");
+    if(name === "draw"){ renderDrawList(); renderStage(); }
+    if(name === "results"){ renderResults(); }
+  }
+
+  document.querySelectorAll("nav.tabs button").forEach(function(b){
+    b.addEventListener("click", function(){ switchTab(b.getAttribute("data-tab")); });
+  });
+
+  els.addRoundBtn.addEventListener("click", function(){
+    var nr = {id:uid(), nameEn:"", nameLo:"", count:1, poolRaw:"", pool:[], winners:[], drawn:false, photo:null};
+    state.rounds.push(nr);
+    if(!state.activeRoundId) state.activeRoundId = nr.id;
+    saveState();
+    renderAll();
+  });
+
+  els.excludeToggle.addEventListener("change", function(){
+    state.excludePrevious = els.excludeToggle.checked;
+    saveState();
+    renderStage();
+  });
+
+  els.soundToggle.addEventListener("change", function(){
+    state.soundEnabled = els.soundToggle.checked;
+    if(state.soundEnabled){ ensureAudio(); }
+    saveState();
+  });
+
+  els.previewSoundBtn.addEventListener("click", function(){
+    ensureAudio();
+    var wasEnabled = state.soundEnabled;
+    state.soundEnabled = true;
+    activePack().stop(0);
+    setTimeout(function(){ activePack().fanfare(); }, 260);
+    state.soundEnabled = wasEnabled;
+  });
+
+  els.exportBtn.addEventListener("click", exportCSV);
+
+  els.clearAllBtn.addEventListener("click", function(){
+    if(!confirm("This clears every prize round and winner on this device. Continue?\n\nລຶບຂໍ້ມູນຮອບລາງວັນ ແລະ ຜູ້ໂຊກດີທັງໝົດໃນເຄື່ອງນີ້. ດຳເນີນການຕໍ່ ຫຼືບໍ່?")) return;
+    state = { rounds: [], excludePrevious: true, soundEnabled: true, activeRoundId: null };
+    saveState();
+    renderAll();
+  });
+
+  function renderAll(){
+    renderSetup();
+    renderDrawList();
+    renderStage();
+    renderResults();
+  }
+
+  (async function init(){
+    await loadState();
+    els.excludeToggle.checked = state.excludePrevious !== false;
+    els.soundToggle.checked = state.soundEnabled !== false;
+    await loadCustomSoundsFromStorage();
+    renderCustomSoundRows();
+    if(!state.activeRoundId && state.rounds.length){
+      state.activeRoundId = state.rounds[0].id;
+    }
+    renderAll();
+  })();
+
+})();
+</script>
+</body>
+</html>
